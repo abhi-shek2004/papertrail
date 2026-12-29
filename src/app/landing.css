@@ -1,0 +1,101 @@
+/* The public pages: the landing page and the customer's lookup form. */
+.landing { --side: clamp(20px, 5vw, 76px); position: relative; overflow-x: clip; }
+.trail { position: fixed; inset: 0; width: 100%; height: 100%; }
+.landing main { position: relative; }
+.landing section { position: relative; }
+
+.landing-nav {
+  position: fixed; inset: 0 0 auto; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 18px var(--side) 34px; background: linear-gradient(rgb(14 9 4 / 0.92) 35%, transparent); pointer-events: none;
+}
+.landing-nav > * { pointer-events: auto; }
+.landing-nav > a { text-decoration: none; }
+.landing-nav nav { display: flex; gap: 36px; }
+.landing-nav nav a { color: var(--ink); font-size: 0.9375rem; text-decoration: none; }
+.landing-nav nav a:hover { color: var(--gold); }
+
+.headline { font-size: clamp(1.75rem, 3.3vw, 3rem); line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; }
+/* The ring is the same one that marks a stage on the trail. */
+.marker { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; color: var(--muted); }
+.marker::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--gold); border-radius: 50%; }
+.marker-hold::before { border-color: var(--hold); }
+
+/* 1. Loose threads gather into one trail */
+.hero { min-height: 100svh; display: flex; align-items: center; padding: 96px var(--side) 22svh; }
+.hero-text { position: relative; max-width: 600px; }
+.hero h1 { font-size: clamp(2.375rem, 5vw, 4.5rem); line-height: 1.04; letter-spacing: -0.035em; }
+.hero .lead { margin-top: 24px; max-width: 30em; }
+.buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+.hero-knot { position: absolute; left: 50%; top: 80%; width: 2px; height: 2px; }
+
+/* 2. The trail runs through the five stages. The pinned part stays put for 3 screens. */
+.story { height: 400svh; }
+.story-pin { position: sticky; top: 0; height: 100svh; }
+.story-text { position: absolute; left: var(--side); top: 17%; }
+.story-text .lead { margin-top: 16px; }
+.nodes {
+  position: absolute; inset: auto 0 22%; height: 26svh; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+}
+.nodes li { position: relative; display: grid; justify-items: center; }
+.nodes li::before {
+  content: ""; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #6d5a3a; background: var(--back);
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+.nodes .done::before { border-color: var(--gold); background: var(--gold); }
+.nodes .current::before { border-color: #fff; background: #fff; box-shadow: 0 0 0 5px var(--back), 0 0 0 7px var(--gold), 0 0 50px 14px rgb(231 189 100 / 0.55); }
+.node-label { position: absolute; top: calc(50% + 13svh + 8px); color: var(--muted); font-size: 1rem; text-align: center; }
+.nodes .current .node-label { color: var(--ink); }
+
+/* 3. On hold: the trail loops and comes back */
+.hold { min-height: 130svh; display: flex; align-items: center; padding: 0 var(--side); }
+.hold-text { max-width: 460px; }
+.hold-text .lead { margin-top: 18px; }
+.hold-loop { position: absolute; left: 68%; top: 50%; width: min(52svh, 40vw); aspect-ratio: 1; translate: -50% -50%; }
+
+/* 4. The seal, with the lookup form in front of it */
+.track-section { min-height: 100svh; padding: 40svh var(--side) 10svh; perspective: 1400px; }
+.seal { position: absolute; left: 50%; top: 42svh; width: min(66svh, 92vw); aspect-ratio: 1; translate: -50% -50%; }
+.tracker { position: relative; max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.1fr; box-shadow: 0 -20px 90px rgb(0 0 0 / 0.65); }
+.tracker form { display: grid; align-content: start; justify-items: start; gap: 20px; padding: 40px; }
+.tracker label { width: 100%; }
+.tracker .headline { font-size: 1.875rem; margin-bottom: 4px; }
+.tracker .pill { margin-top: 4px; }
+.tracker-result { padding: 40px; border-left: 1px solid var(--line); }
+.tracker-result h3 { font-size: 1.5rem; margin: 6px 0 10px; }
+
+.steps { list-style: none; margin: 28px 0 0; padding: 0; }
+.steps li { position: relative; padding: 0 0 22px 36px; color: var(--muted); }
+.steps li::before { content: ""; position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #6d5a3a; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 24px; bottom: 0; width: 2px; background: #3b2f1d; }
+.steps .done { color: var(--ink); }
+.steps .done::before { background: var(--gold); border-color: var(--gold); }
+.steps .done:not(:last-child)::after { background: var(--gold); }
+.steps .current { color: var(--pale); font-weight: 500; }
+.steps .current::before { border-color: var(--pale); box-shadow: 0 0 0 5px rgb(231 189 100 / 0.2), 0 0 22px 2px rgb(231 189 100 / 0.55); }
+.steps .muted { margin-left: 6px; font-weight: 400; }
+
+/* The form tilts up as it scrolls in. Browsers without scroll-driven animation just show it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .landing .hold ~ .track-section .tracker { transform-origin: 50% 0; animation: tilt-up linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+  }
+}
+@keyframes tilt-up { from { transform: translateY(14svh) rotateX(42deg); } }
+
+@media (max-width: 860px) {
+  .landing-nav nav { display: none; }
+  .hero { align-items: flex-end; padding-bottom: 9svh; }
+  .hero-knot { left: 30%; top: 29%; }
+  .buttons { gap: 10px; }
+  .story-text { right: var(--side); top: 15%; }
+  .nodes { bottom: 26%; height: 20svh; }
+  .node-label { display: none; } /* the text above names the stage */
+  .hold { align-items: flex-end; padding-bottom: 18svh; }
+  .hold-loop { left: 56%; top: 27%; width: 52vw; }
+  .tracker { grid-template-columns: 1fr; }
+  .tracker form, .tracker-result { padding: 24px; }
+  .tracker-result { border-left: 0; border-top: 1px solid var(--line); }
+  .track-section { padding-top: 26svh; }
+  .seal { top: 27svh; }
+}

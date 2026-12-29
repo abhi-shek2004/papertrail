@@ -51,3 +51,9 @@ export function formatDay(day: Day): string {
     weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   }).format(toMs(day));
 }
+
+/** The weekday and the date apart, for a chart's narrow labels: ["Mon", "11 Jan"]. */
+export function formatShortDay(day: Day): [weekday: string, date: string] {
+  const [weekday, ...date] = formatDay(day).replace(",", "").split(" ");
+  return [weekday!, date.slice(0, 2).join(" ")];
+}
