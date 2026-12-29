@@ -2,6 +2,7 @@ import Link from "next/link";
 import { StageLabel, TimingBadge } from "@/components/badges";
 import { formatDay } from "@/domain/dates";
 import { possibleDuplicates } from "@/domain/duplicates";
+import { matchesSearch } from "@/domain/search";
 import { dueDate, SERVICES, STAGE_LABELS, STAGES, timing, type Order, type OrderStage } from "@/domain/order";
 import { today } from "@/server/clock";
 import { listOrders } from "@/server/orders";
@@ -9,24 +10,27 @@ import { listOrders } from "@/server/orders";
 const STAGE_FILTERS: OrderStage[] = [...STAGES, "ON_HOLD"];
 const TIMING_FILTERS = { LATE: "Late", AT_RISK: "At risk" } as const;
 type TimingFilter = keyof typeof TIMING_FILTERS;
-type Filters = { stage?: OrderStage; timing?: TimingFilter };
+type Filters = { stage?: OrderStage; timing?: TimingFilter; q?: string };
 
 function hrefFor(filters: Filters) {
   const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
-  return query ? `/?${query}` : "/";
+  return query ? `/orders?${query}` : "/orders";
 }
 
-export default async function OrdersPage({ searchParams }: PageProps<"/">) {
+export default async function OrdersPage({ searchParams }: PageProps<"/orders">) {
   const params = await searchParams;
   const filters: Filters = {
     stage: STAGE_FILTERS.find((stage) => stage === params.stage),
     timing: (Object.keys(TIMING_FILTERS) as TimingFilter[]).find((key) => key === params.timing),
+    q: typeof params.q === "string" ? params.q.trim() : undefined,
   };
 
   const day = today();
   const all = await listOrders();
   const matches = (order: Order, by: Filters) =>
-    (!by.stage || order.stage === by.stage) && (!by.timing || timing(order, day) === by.timing);
+    (!by.stage || order.stage === by.stage) &&
+    (!by.timing || timing(order, day) === by.timing) &&
+    matchesSearch(order, by.q ?? "");
 
   // Work still to do first, soonest due date at the top. Delivered orders last.
   const shown = all
@@ -45,6 +49,17 @@ export default async function OrdersPage({ searchParams }: PageProps<"/">) {
   return (
     <>
       <h1>All orders</h1>
+      <form className="search" role="search">
+        {/* Searching keeps the filters that are already on. */}
+        {filters.timing && <input type="hidden" name="timing" value={filters.timing} />}
+        {filters.stage && <input type="hidden" name="stage" value={filters.stage} />}
+        <label>
+          <span className="sr-only">Search by reference, name or email</span>
+          <input type="search" name="q" defaultValue={filters.q} placeholder="Reference, name or email" />
+        </label>
+        <button className="pill pill-dark">Search</button>
+        {filters.q && <Link href={hrefFor({ ...filters, q: undefined })}>Clear search</Link>}
+      </form>
       <div className="filters" role="group" aria-label="Filter by time">
         {chip("Any time", { ...filters, timing: undefined }, !filters.timing)}
         {Object.entries(TIMING_FILTERS).map(([key, label]) =>
@@ -57,10 +72,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/">) {
       </div>
 
       {shown.length === 0 ? (
-        <p>No orders match these filters.</p>
+        <p className="empty">No orders match. <Link href="/orders">Show all orders</Link></p>
       ) : (
-        <div className="scroll">
-          <table>
+        <div className="panel table-wrap">
+          <table className="orders">
             <thead>
               <tr><th>Order</th><th>Service</th><th>Stage</th><th>Due</th><th>Status</th><th>Notes</th></tr>
             </thead>
@@ -71,13 +86,13 @@ export default async function OrdersPage({ searchParams }: PageProps<"/">) {
                     <Link href={`/orders/${order.reference}`}>{order.reference}</Link>
                     <div className="muted">{order.customerName}</div>
                   </td>
-                  <td>{SERVICES[order.service].label}</td>
-                  <td>
+                  <td data-label="Service">{SERVICES[order.service].label}</td>
+                  <td data-label="Stage">
                     <StageLabel stage={order.stage} />
                     <div className="muted">since {formatDay(order.stageSince)}</div>
                   </td>
-                  <td>{formatDay(dueDate(order))}</td>
-                  <td><TimingBadge timing={timing(order, day)} /></td>
+                  <td data-label="Due">{formatDay(dueDate(order))}</td>
+                  <td data-label="Status"><TimingBadge timing={timing(order, day)} /></td>
                   <td className="notes"><Notes order={order} all={all} /></td>
                 </tr>
               ))}

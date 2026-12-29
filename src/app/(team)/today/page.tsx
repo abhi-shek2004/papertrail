@@ -4,28 +4,28 @@ import { DAILY_CAPACITY } from "@/config";
 import { timing } from "@/domain/order";
 import { pickOrders } from "@/domain/picks";
 import { today } from "@/server/clock";
-import { listOrders } from "@/server/orders";
+import { chasedToday, listOrders } from "@/server/orders";
 
 export default async function TodayPage() {
   const day = today();
-  const { picks, leftOut } = pickOrders(await listOrders(), day);
+  const [orders, chased] = await Promise.all([listOrders(), chasedToday()]);
+  const { picks, leftOut } = pickOrders(orders, day, { chasedToday: chased });
 
   return (
     <>
       <h1>Today&apos;s picks</h1>
-      <p>
-        Up to {DAILY_CAPACITY} orders, in the order to work on them. Pressing orders you can move yourself come
-        first, then pressing ones that need a chase, then anything else you can move.
+      <p className="lead">
+        Up to {DAILY_CAPACITY} orders, most useful first. Log a chase and that order drops off until tomorrow.
       </p>
 
-      {picks.length === 0 && <p>Nothing needs you right now.</p>}
-      <ol className="picks">
+      {picks.length === 0 && <p className="empty">Nothing needs you right now.</p>}
+      <ol className="panel picks">
         {picks.map(({ order, todo, why, duplicates }) => (
           <li key={order.reference}>
             <div>
-              <strong>{todo}</strong>
+              <strong className="todo">{todo}</strong>
               <div>
-                <Link href={`/orders/${order.reference}`}>{order.reference}</Link> · {order.customerName}
+                <Link href={`/orders/${order.reference}`}>{order.reference}</Link> {order.customerName}
               </div>
               {duplicates.map((other) => (
                 <div key={other.reference} className="muted">

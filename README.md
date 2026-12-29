@@ -16,10 +16,12 @@ Open http://localhost:3000. The first run creates a SQLite database and loads th
 
 | Page | What it is for |
 | --- | --- |
-| `/` | All orders, with filters for stage, late and at risk |
-| `/orders/PT-1007` | One order: move it, hold it, see its history |
+| `/` | The public front page. It tells the story of an order, then lets customers track theirs |
+| `/track` | The customer's lookup on its own. Try `PT-1003` with `mei.tanaka@example.com` |
+| `/dashboard` | The team's overview: counts, when orders are due, and the latest changes |
+| `/orders` | All orders, with search and filters for stage, late and at risk |
+| `/orders/PT-1007` | One order: move it, hold it, log a chase, see its history |
 | `/today` | Part 2: which orders to work on today |
-| `/track` | The customer page. Try `PT-1003` with `mei.tanaka@example.com` |
 
 **To change "today"**, edit `TODAY` in `src/config.ts`. Set it to `null` to use the real date.
 
@@ -28,8 +30,16 @@ Open http://localhost:3000. The first run creates a SQLite database and loads th
 - `src/domain`: the rules, as plain functions with no database or web code. Start with `transitions.ts`.
 - `src/server`: the database, the clock and the import.
 - `src/app`: the pages and two API routes.
+- `src/components/trail`: the gold threads on the front page. Only decoration.
 
 Every move goes through `applyAction` in `transitions.ts`, on the server. The buttons call the same API anyone else could call.
+
+## Beyond the brief
+
+- **Overview** with a chart of when open orders are due, so a busy day is visible before it arrives.
+- **Log a chase.** Many orders are stuck with someone else. A chase goes in the history with a note, and the order leaves today's picks until tomorrow.
+- **Search** by reference, name or email, for when a customer calls.
+- **The front page.** Its threads gather into one trail, pass through the five real stages, loop back for a hold, and weave a guilloché, the engraved pattern on official certificates. The colours and mood come from a reference page I liked. The animation code was written for this project. It respects "reduce motion", and the page works without it.
 
 ## Choices I made where things were unclear
 
@@ -88,9 +98,8 @@ The earliest deadline comes first in each group. Work that moves an order today 
 
 ## Unfinished, and what I'd do next
 
-- **No login.** Anyone who can open the app can see and change every order. This must be fixed before real use, and the customer page should be served separately.
+- **No login.** Anyone who can open the app can see and change every order. This must be fixed before real use, and the front page shouldn't link to the dashboard. The link is there so you can find both.
 - **No limit on lookups.** Someone could keep guessing references for a known email on the customer page.
-- **Chases aren't recorded.** A chased order stays in today's picks. A "chased today" note would fix that.
 - **No way to add a missing hold reason** without taking the order off hold first.
 - There are no browser tests. The tests cover the rules, the API and the database.
 
