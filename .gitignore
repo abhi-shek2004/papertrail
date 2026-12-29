@@ -1,0 +1,9 @@
+node_modules
+.next
+next-env.d.ts
+src/generated
+*.db
+*.db-journal
+*.tsbuildinfo
+.env
+.DS_Store

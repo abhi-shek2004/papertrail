@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Calendar dates (receivedOn, stageSince, neededBy) are "YYYY-MM-DD" text, not
+// DateTime. They are days, not moments, and storing them as moments is how
+// off-by-one-day time zone bugs start.
+model Order {
+  reference    String  @id
+  customerName String
+  email        String // trimmed and lower-cased on import
+  service      String
+  receivedOn   String
+  stage        String
+  stageSince   String
+  neededBy     String?
+  heldFrom     String?
+  holdReason   String?
+
+  events OrderEvent[]
+}
+
+// One row per change. Rows are only ever added, never edited.
+model OrderEvent {
+  id             Int      @id @default(autoincrement())
+  orderReference String
+  order          Order    @relation(fields: [orderReference], references: [reference])
+  action         String
+  fromStage      String?
+  toStage        String
+  reason         String?
+  actor          String
+  at             DateTime
+
+  @@index([orderReference])
+}
