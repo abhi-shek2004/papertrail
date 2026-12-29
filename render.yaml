@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: papertrail
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run db:setup && ./node_modules/.bin/next start -H 0.0.0.0 -p ${PORT:-10000}
+    healthCheckPath: /
+    envVars:
+      # Render's free plan uses an ephemeral filesystem, so SQLite resets to the
+      # sample data on redeploy or restart. For persistent storage on a paid
+      # plan, attach a disk mounted at /var/data and set
+      # DATABASE_FILE=/var/data/papertrail.db.
+      - key: NODE_VERSION
+        value: "22"
