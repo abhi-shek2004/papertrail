@@ -1,0 +1,73 @@
+:root {
+  --ink: #1c2421; --muted: #5c6863; --line: #d9dfdc; --paper: #fff; --back: #f5f7f6;
+  --accent: #14594a; --late: #a3231c; --risk: #855200; --hold: #4a4b8f; --ok: #2b6b3f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--back); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 8px 0 16px; }
+h2 { font-size: 1.2rem; margin: 32px 0 8px; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+.muted { color: var(--muted); font-size: 0.875rem; }
+.error { color: var(--late); font-weight: 600; }
+
+.topbar { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px 16px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 4px 20px; flex: 1; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.chip { padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.chip span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip[aria-current] span { color: #fff; }
+
+.scroll { overflow-x: auto; margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); }
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 0.875rem; color: var(--muted); }
+.scroll td:not(.notes) { white-space: nowrap; }
+.notes { min-width: 220px; font-size: 0.9rem; }
+
+.badge { display: inline-block; padding: 0 8px; border: 1px solid currentColor; border-radius: 4px; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.late { color: var(--late); background: #fdf0ef; }
+.at_risk { color: var(--risk); background: #fdf5e6; }
+.on_track { color: var(--ok); }
+.delivered { color: var(--muted); }
+.on_hold { color: var(--hold); background: #f1f1fa; }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+
+label { display: grid; gap: 4px; font-size: 0.9rem; }
+input { font: inherit; padding: 8px 10px; border: 1px solid #8b9691; border-radius: 6px; background: #fff; color: var(--ink); width: 100%; }
+button { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+button.secondary { background: #fff; color: var(--accent); }
+button:disabled { opacity: 0.6; cursor: default; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-top: 24px; padding: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.actions form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.actions .error { flex-basis: 100%; margin: 0; }
+
+.history { list-style: none; padding: 0; margin: 0; }
+.history li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+
+.picks { padding: 0; margin: 16px 0 24px; list-style: none; counter-reset: pick; background: var(--paper); border: 1px solid var(--line); }
+.picks li { counter-increment: pick; display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.picks li:last-child { border-bottom: 0; }
+.picks li::before { content: counter(pick); font-weight: 700; color: var(--muted); }
+.why { text-align: right; font-size: 0.9rem; }
+summary { cursor: pointer; margin-bottom: 8px; }
+@media (max-width: 560px) {
+  .picks li { grid-template-columns: 28px 1fr; }
+  .why { grid-column: 2; text-align: left; }
+}
+
+.track { max-width: 480px; }
+.track form { display: grid; gap: 16px; }
+.track section { margin-top: 32px; padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.track section h2, .track section p:first-child { margin: 0 0 8px; }
+.steps { padding-left: 24px; }
+.steps li { padding: 4px 0; color: var(--muted); }
+.steps .done { color: var(--ink); }
+.steps .current { color: var(--accent); font-weight: 700; }
