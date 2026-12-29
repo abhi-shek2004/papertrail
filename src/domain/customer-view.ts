@@ -10,7 +10,8 @@ export type CustomerView = {
   steps: { label: string; state: "done" | "current" | "upcoming" }[];
 };
 
-const WORDS: Record<Stage, { step: string; headline: string; detail: string }> = {
+/** What customers read at each stage. The landing page tells its story with the same words. */
+export const STAGE_WORDS: Record<Stage, { step: string; headline: string; detail: string }> = {
   RECEIVED: {
     step: "Order received",
     headline: "We have your order",
@@ -46,7 +47,7 @@ export function toCustomerView(order: Order, today: Day): CustomerView {
     service: SERVICES[order.service].label,
     ...message(order, today),
     steps: STAGES.map((stage, index) => ({
-      label: WORDS[stage].step,
+      label: STAGE_WORDS[stage].step,
       state: index < position || order.stage === "DELIVERED" ? "done" : index === position ? "current" : "upcoming",
     })),
   };
@@ -61,7 +62,7 @@ function message(order: Order, today: Day): Pick<CustomerView, "headline" | "det
     };
   }
 
-  const { headline, detail } = WORDS[order.stage];
+  const { headline, detail } = STAGE_WORDS[order.stage];
   if (order.stage === "DELIVERED") return { headline, detail };
 
   const due = dueDate(order);

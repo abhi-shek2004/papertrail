@@ -1,7 +1,7 @@
 import type { Order, OrderStage } from "@/domain/order";
-import { applyAction, type Action } from "@/domain/transitions";
+import { applyAction, textOf, type Action } from "@/domain/transitions";
 import type { Order as OrderRow } from "@/generated/prisma/client";
-import { now, today } from "./clock";
+import { dayOf, now, today } from "./clock";
 import { db } from "./db";
 
 export class NotFoundError extends Error {}
@@ -25,6 +25,26 @@ export async function getOrderWithHistory(reference: string) {
   if (!row) return null;
   const { events, ...order } = row;
   return { order: toOrder(order), events };
+}
+
+/** References of orders someone has chased today. */
+export async function chasedToday(): Promise<Set<string>> {
+  const twoDaysAgo = new Date(now().getTime() - 2 * 86_400_000);
+  const chases = await db.orderEvent.findMany({
+    where: { action: "CHASE", at: { gte: twoDaysAgo } },
+    select: { orderReference: true, at: true },
+  });
+  return new Set(chases.filter(({ at }) => dayOf(at) === today()).map((chase) => chase.orderReference));
+}
+
+/** The team's latest changes, newest first. The first import isn't one. */
+export async function recentChanges(limit: number) {
+  return db.orderEvent.findMany({
+    where: { action: { not: "IMPORT" } },
+    include: { order: { select: { customerName: true } } },
+    orderBy: { id: "desc" },
+    take: limit,
+  });
 }
 
 /** Finds an order only when the reference and the email belong together. */
@@ -67,7 +87,7 @@ export async function changeOrder(input: {
     await tx.orderEvent.create({
       data: {
         orderReference: reference, action: action.type, fromStage: order.stage,
-        toStage: change.stage, reason: change.holdReason, actor, at: now(),
+        toStage: change.stage, reason: textOf(action), actor, at: now(),
       },
     });
     return { ...order, ...change };

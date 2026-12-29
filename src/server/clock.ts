@@ -4,7 +4,12 @@ import { daysBetween, type Day } from "@/domain/dates";
 const dayFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
 });
-const realToday = (): Day => dayFormat.format(new Date());
+const realToday = (): Day => dayOf(new Date());
+
+/** The calendar day a moment falls on, in the team's time zone. */
+export function dayOf(moment: Date): Day {
+  return dayFormat.format(moment);
+}
 
 /** The app's current day. Nothing else in the app should ask the system for the date. */
 export function today(): Day {

@@ -56,6 +56,11 @@ export function timing(order: Order, today: Day): Timing {
   return isPressing(due, today) ? "AT_RISK" : "ON_TRACK";
 }
 
+/** True when someone outside the team has the next move, so all we can do is chase. */
+export function isWaiting(stage: OrderStage): boolean {
+  return stage === "SUBMITTED" || stage === "ON_HOLD";
+}
+
 /** The stage reached so far, looking through a hold. Null if a held order lost its stage. */
 export function progressStage(order: Order): Stage | null {
   return order.stage === "ON_HOLD" ? order.heldFrom : order.stage;

@@ -8,6 +8,7 @@ const body = z.object({
     z.object({ type: z.literal("ADVANCE") }),
     z.object({ type: z.literal("HOLD"), reason: z.string().max(500) }),
     z.object({ type: z.literal("RELEASE") }),
+    z.object({ type: z.literal("CHASE"), note: z.string().max(500) }),
   ]),
   actor: z.string().trim().min(1, "Enter your name.").max(100),
   expectedStage: z.enum([...STAGES, "ON_HOLD"]),

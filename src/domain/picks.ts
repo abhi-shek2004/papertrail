@@ -1,18 +1,18 @@
 import { DAILY_CAPACITY } from "@/config";
 import { formatDay, workingDaysBetween, type Day } from "./dates";
 import { possibleDuplicates } from "./duplicates";
-import { dueDate, isPressing, progressStage, STAGES, type Order, type OrderStage } from "./order";
+import { dueDate, isPressing, isWaiting, progressStage, STAGES, type Order, type OrderStage } from "./order";
 
 export type Pick = { order: Order; deadline: Day; todo: string; why: string; duplicates: Order[] };
 export type LeftOut = { order: Order; why: string };
 
-/** What the team can do at each stage. "Waiting" means someone else has the next move. */
-const NEXT_STEP: Record<Exclude<OrderStage, "DELIVERED">, { todo: string; waiting: boolean }> = {
-  RECEIVED: { todo: "Check the documents", waiting: false },
-  DOCS_CHECKED: { todo: "Submit the application", waiting: false },
-  SUBMITTED: { todo: "Chase the issuing office", waiting: true },
-  ISSUED: { todo: "Send the document to the customer", waiting: false },
-  ON_HOLD: { todo: "Chase whatever is blocking it", waiting: true },
+/** What the team can do at each stage. */
+const NEXT_STEP: Record<Exclude<OrderStage, "DELIVERED">, string> = {
+  RECEIVED: "Check the documents",
+  DOCS_CHECKED: "Submit the application",
+  SUBMITTED: "Chase the issuing office",
+  ISSUED: "Send the document to the customer",
+  ON_HOLD: "Chase whatever is blocking it",
 };
 
 /** The day that matters: our target, or the customer's own date if that is sooner. */
@@ -27,9 +27,14 @@ export function deadlineOf(order: Order): Day {
  *   2. pressing orders stuck with someone else, which need a chase
  *   3. other orders the team can move forward now
  * Within each group, the earliest deadline comes first. Orders that are waiting
- * on someone else and aren't pressing are left out, even if there is room.
+ * on someone else are left out if they aren't pressing, or if someone submitted,
+ * held or chased them today. That is true even if there is room.
  */
-export function pickOrders(all: Order[], today: Day, capacity = DAILY_CAPACITY) {
+export function pickOrders(
+  all: Order[],
+  today: Day,
+  { chasedToday = new Set<string>(), capacity = DAILY_CAPACITY } = {},
+) {
   const ranked: (Pick & { group: number })[] = [];
   const leftOut: LeftOut[] = [];
   const covered = new Set<string>(); // duplicates already shown beside another order
@@ -37,11 +42,11 @@ export function pickOrders(all: Order[], today: Day, capacity = DAILY_CAPACITY) 
   for (const order of all) {
     if (order.stage === "DELIVERED" || covered.has(order.reference)) continue;
 
-    const { todo, waiting } = NEXT_STEP[order.stage];
+    const waiting = isWaiting(order.stage);
     const deadline = deadlineOf(order);
     const pressing = isPressing(deadline, today);
 
-    if (waiting && order.stageSince === today) {
+    if (waiting && (order.stageSince === today || chasedToday.has(order.reference))) {
       leftOut.push({ order, why: "Already dealt with today" });
       continue;
     }
@@ -55,7 +60,7 @@ export function pickOrders(all: Order[], today: Day, capacity = DAILY_CAPACITY) 
     duplicates.forEach((other) => covered.add(other.reference));
 
     const group = pressing ? (waiting ? 2 : 1) : 3;
-    ranked.push({ order, deadline, todo, why: explain(order, deadline, today), duplicates, group });
+    ranked.push({ order, deadline, todo: NEXT_STEP[order.stage], why: explain(order, deadline, today), duplicates, group });
   }
 
   ranked.sort(

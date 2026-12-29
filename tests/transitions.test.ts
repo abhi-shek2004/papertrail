@@ -33,7 +33,13 @@ describe("moving an order", () => {
     ["hold an order twice", held, { type: "HOLD", reason: "x" }],
     ["hold without a real reason", makeOrder(), { type: "HOLD", reason: "   " }],
     ["release an order that isn't on hold", makeOrder(), { type: "RELEASE" }],
+    ["chase an order the team can move itself", makeOrder(), { type: "CHASE", note: "x" }],
+    ["log a chase with no note", held, { type: "CHASE", note: " " }],
   ] as const)("refuses to %s", (_name, order, action) => {
     expect(() => applyAction(order, action, TODAY)).toThrow(RuleError);
+  });
+
+  it("logs a chase without changing the order", () => {
+    expect({ ...held, ...applyAction(held, { type: "CHASE", note: "Rang the office" }, TODAY) }).toEqual(held);
   });
 });

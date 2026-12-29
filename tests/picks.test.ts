@@ -48,4 +48,10 @@ describe("today's picks", () => {
     const { picks } = pickOrders([makeOrder({ stage: "SUBMITTED", stageSince: TODAY })], TODAY);
     expect(picks).toEqual([]);
   });
+
+  it("drops an order once it has been chased today", () => {
+    const { picks, leftOut } = pickOrders(sample, TODAY, { chasedToday: new Set(["PT-1001"]) });
+    expect(references(picks)).not.toContain("PT-1001");
+    expect(leftOut).toContainEqual(expect.objectContaining({ why: "Already dealt with today" }));
+  });
 });

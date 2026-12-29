@@ -18,6 +18,10 @@ export function daysBetween(from: Day, to: Day): number {
   return (toMs(to) - toMs(from)) / DAY_MS;
 }
 
+export function addDays(day: Day, count: number): Day {
+  return toDay(toMs(day) + count * DAY_MS);
+}
+
 function isWorkingDay(ms: number): boolean {
   const weekday = new Date(ms).getUTCDay();
   return weekday !== 0 && weekday !== 6;

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POST } from "@/app/api/orders/[reference]/actions/route";
 import { dueDate, timing } from "@/domain/order";
-import { changeOrder, ConflictError, findCustomerOrder, getOrderWithHistory, listOrders } from "@/server/orders";
+import { changeOrder, chasedToday, ConflictError, findCustomerOrder, getOrderWithHistory, listOrders } from "@/server/orders";
 import { createTables, importOrders, parseOrders } from "@/server/setup";
 import { makeOrder, TODAY } from "./factory";
 
@@ -49,6 +49,19 @@ describe("changing an order through the API", () => {
     expect(order).toMatchObject({ stage: "DOCS_CHECKED", stageSince: TODAY });
     expect(events[0]).toMatchObject({ action: "ADVANCE", fromStage: "RECEIVED", toStage: "DOCS_CHECKED", actor: "Ravi" });
     expect(events).toHaveLength(2); // the import, then this
+  });
+
+  it("records a chase and leaves the order where it is", async () => {
+    const before = (await getOrderWithHistory("PT-1009"))!.order;
+    const response = await call("PT-1009", {
+      action: { type: "CHASE", note: "Emailed Owen for a new scan" }, actor: "Ravi", expectedStage: "ON_HOLD",
+    });
+    expect(response.status).toBe(200);
+
+    const { order, events } = (await getOrderWithHistory("PT-1009"))!;
+    expect(order).toEqual(before);
+    expect(events[0]).toMatchObject({ action: "CHASE", reason: "Emailed Owen for a new scan", actor: "Ravi" });
+    expect(await chasedToday()).toEqual(new Set(["PT-1009"]));
   });
 
   it.each([

@@ -1,7 +1,11 @@
 import type { Day } from "./dates";
-import { STAGE_LABELS, STAGES, type Order, type OrderStage, type Stage } from "./order";
+import { isWaiting, STAGE_LABELS, STAGES, type Order, type OrderStage, type Stage } from "./order";
 
-export type Action = { type: "ADVANCE" } | { type: "HOLD"; reason: string } | { type: "RELEASE" };
+export type Action =
+  | { type: "ADVANCE" }
+  | { type: "HOLD"; reason: string }
+  | { type: "RELEASE" }
+  | { type: "CHASE"; note: string };
 
 /** The fields an action changes. */
 export type StageChange = Pick<Order, "stage" | "stageSince" | "heldFrom" | "holdReason">;
@@ -42,5 +46,21 @@ export function applyAction(order: Order, action: Action, today: Day): StageChan
       if (!order.heldFrom) throw new RuleError("We don't know which stage this order left.");
       return { stage: order.heldFrom, stageSince: today, heldFrom: null, holdReason: null };
     }
+    case "CHASE": {
+      // A chase changes nothing about the order. It is only written in the history.
+      if (!isWaiting(order.stage)) {
+        throw new RuleError("Nobody else is holding this order up, so there is no one to chase.");
+      }
+      if (!action.note.trim()) throw new RuleError("Say who you chased and what they said.");
+      const { stage, stageSince, heldFrom, holdReason } = order;
+      return { stage, stageSince, heldFrom, holdReason };
+    }
   }
+}
+
+/** What the person typed, for the history: a hold's reason or a chase's note. */
+export function textOf(action: Action): string | null {
+  if (action.type === "HOLD") return action.reason.trim();
+  if (action.type === "CHASE") return action.note.trim();
+  return null;
 }
