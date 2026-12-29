@@ -69,7 +69,7 @@ Every move goes through `applyAction` in `transitions.ts`, on the server. The bu
 2. pressing orders stuck with someone else, to chase
 3. other orders the team can move now
 
-The earliest deadline comes first in each group. Her time is limited, so work that moves an order today beats a chase that might not. Possible duplicates share one place. Orders waiting on someone else with time to spare are left out, even if that means fewer than 10. Each pick says what to do and why, and she can see what was left out.
+The earliest deadline comes first in each group. Work that moves an order today beats a chase that might not. Possible duplicates share one place. Orders waiting on someone else with time to spare are left out, even if that means fewer than 10. Each pick says what to do and why.
 
 **Where it picks badly.** If 12 orders she can move are already late, they fill all 10 places. An order due today, which she could still save, gets missed.
 
